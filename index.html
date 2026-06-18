@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Exception Handling — Complete Tutorial</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #ffffff;
+    --surface:   #f2f2f2;
+    --card:      #f7f7f7;
+    --border:    #cccccc;
+    --accent:    #c0392b;
+    --accent2:   #1d4ed8;
+    --accent3:   #15803d;
+    --warn:      #b45309;
+    --text:      #151515;
+    --muted:     #595959;
+    --code-bg:   #f5f5f5;
+    --keyword:   #000000;
+    --string:    #000000;
+    --comment:   #000000;
+    --type:      #000000;
+    --method:    #000000;
+    --number:    #000000;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: transparent;
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+    position: relative;
+  }
+
+  /* ── ANIMATED WAVE + BUBBLE BACKGROUND ── */
+  #bg-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(232,232,232,0.9) 50%, rgba(255,255,255,0.9) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 80px 24px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0,0,0,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 18px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 560px;
+    margin: 0 auto 32px;
+  }
+  .badge-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+  .badge-red   { color: var(--accent);  border-color: rgba(192,57,43,0.4);  background: rgba(192,57,43,0.08); }
+  .badge-blue  { color: var(--accent2); border-color: rgba(29,78,216,0.4);  background: rgba(29,78,216,0.08); }
+  .badge-green { color: var(--accent3); border-color: rgba(21,128,61,0.4);  background: rgba(21,128,61,0.08); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── VIDEO SECTION ── */
+  .video-section {
+    padding: 56px 24px;
+    background: rgba(245,245,245,0.85);
+    border-bottom: 1px solid var(--border);
+  }
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .section-sub {
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-size: 0.95rem;
+  }
+  .video-wrapper {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .video-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-r { background: #ff5f56; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #27c93f; }
+  .video-title-bar {
+    flex: 1;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .video-wrapper video {
+    width: 100%;
+    display: block;
+    max-height: 480px;
+    background: #000;
+  }
+  .video-note {
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── CONTENT SECTIONS ── */
+  .tutorial-body { padding: 60px 24px; }
+  .tutorial-body .container > * + * { margin-top: 56px; }
+
+  .topic-card {
+    background: rgba(248,248,248,0.85);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    backdrop-filter: blur(4px);
+  }
+  .topic-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(238,238,238,0.8);
+  }
+  .topic-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    min-width: 32px;
+    font-weight: 700;
+  }
+  .topic-header h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .topic-body { padding: 24px; }
+  .topic-body p { color: var(--muted); margin-bottom: 16px; font-size: 0.95rem; }
+  .topic-body p:last-child { margin-bottom: 0; }
+
+  /* ── CODE BLOCKS ── */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 16px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .code-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .lang-tag {
+    color: var(--accent3);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .code-block pre {
+    padding: 20px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  /* syntax colors */
+  .kw  { color: var(--keyword); font-weight: 600; }
+  .ty  { color: var(--type); }
+  .mt  { color: var(--method); }
+  .st  { color: var(--string); }
+  .cm  { color: var(--comment); font-style: italic; }
+  .nm  { color: var(--number); }
+
+  /* ── DIAGRAM ── */
+  .diagram {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .diagram .hl  { color: var(--accent2); font-weight: 600; }
+  .diagram .hl2 { color: var(--accent);  font-weight: 600; }
+  .diagram .hl3 { color: var(--accent3); font-weight: 600; }
+  .diagram .hl4 { color: var(--warn);    font-weight: 600; }
+
+  /* ── KEYWORD PILLS ── */
+  .kw-table {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .kw-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+  .kw-pill .name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .kw-pill .desc { font-size: 12px; color: var(--muted); }
+
+  /* ── CALLOUT ── */
+  .callout {
+    display: flex;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 8px;
+    margin: 16px 0;
+    font-size: 0.9rem;
+  }
+  .callout-tip   { background: rgba(21,128,61,0.07);  border: 1px solid rgba(21,128,61,0.3); }
+  .callout-warn  { background: rgba(180,83,9,0.07);  border: 1px solid rgba(180,83,9,0.3); }
+  .callout-info  { background: rgba(29,78,216,0.07);  border: 1px solid rgba(29,78,216,0.3); }
+  .callout-icon  { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .callout-tip  .callout-text  { color: var(--accent3); font-weight: 600; }
+  .callout-warn .callout-text  { color: var(--warn); font-weight: 600; }
+  .callout-info .callout-text  { color: var(--accent2); font-weight: 600; }
+
+  /* ── OUTPUT BOX ── */
+  .output-block {
+    background: #f0f0f0;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--text);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+    margin: 8px 0 16px;
+    line-height: 1.7;
+  }
+  .output-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    background: rgba(245,245,245,0.85);
+  }
+  footer a { color: var(--accent2); text-decoration: none; }
+  footer strong { color: var(--text); }
+
+  /* ── TOC ── */
+  .toc {
+    background: rgba(240,240,240,0.8);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 40px;
+    backdrop-filter: blur(4px);
+  }
+  .toc h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin-bottom: 8px; }
+  .toc a  { color: var(--accent2); text-decoration: none; font-size: 14px; }
+  .toc a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Java Programming Series</div>
+  <h1>Exception <span>Handling</span><br>Complete Tutorial</h1>
+  <p>Master error management in Java — from basic try-catch to custom exceptions and best practices.</p>
+  <div class="badge-row">
+    <span class="badge badge-red">try / catch / finally</span>
+    <span class="badge badge-blue">Checked vs Unchecked</span>
+    <span class="badge badge-green">Custom Exceptions</span>
+  </div>
+</div>
+
+<!-- VIDEO -->
+<div class="video-section">
+  <div class="container">
+    <div class="section-label">▶ Lecture Video</div>
+    <div class="section-title">Watch the Explanation</div>
+    <div class="section-sub">Follow along with the video, then study each concept below.</div>
+    <div class="video-wrapper">
+      <div class="video-header">
+        <span class="dot dot-r"></span>
+        <span class="dot dot-y"></span>
+        <span class="dot dot-g"></span>
+        <span class="video-title-bar">video1208121804.mp4 — Exception Handling in Java</span>
+      </div>
+      <video controls>
+        <source src="https://github.com/rahmanziaur/ExpHandICT20/raw/main/src/video1208121804.mp4" type="video/mp4">
+        <p style="padding:32px;text-align:center;color:#8b949e;">
+          Your browser doesn't support HTML5 video.
+          <a href="https://github.com/rahmanziaur/ExpHandICT20/blob/main/src/video1208121804.mp4" style="color:#c0392b;">Watch on GitHub →</a>
+        </p>
+      </video>
+      <div class="video-note">📁 Source: github.com/rahmanziaur/ExpHandICT20</div>
+    </div>
+  </div>
+</div>
+
+<!-- TUTORIAL BODY -->
+<div class="tutorial-body">
+<div class="container">
+
+  <!-- TOC -->
+  <div class="toc">
+    <h3>Contents</h3>
+    <ol>
+      <li><a href="#s1">What is an Exception?</a></li>
+      <li><a href="#s2">Exception Hierarchy</a></li>
+      <li><a href="#s3">try, catch, finally</a></li>
+      <li><a href="#s4">Multiple catch Blocks</a></li>
+      <li><a href="#s5">throw and throws</a></li>
+      <li><a href="#s6">Checked vs Unchecked Exceptions</a></li>
+      <li><a href="#s7">Custom Exceptions</a></li>
+      <li><a href="#s8">try-with-resources</a></li>
+      <li><a href="#s9">Best Practices</a></li>
+    </ol>
+  </div>
+
+  <!-- S1 -->
+  <div class="topic-card" id="s1">
+    <div class="topic-header">
+      <span class="topic-num">01</span>
+      <h2>What is an Exception?</h2>
+    </div>
+    <div class="topic-body">
+      <p>An <strong>exception</strong> is an event that disrupts the normal flow of a program. When an error occurs inside a method, Java creates an <em>Exception object</em> and hands it to the runtime — a process called <strong>throwing</strong> an exception.</p>
+      <p>Without handling, an unhandled exception terminates the program and prints a stack trace.</p>
+      <div class="code-block">
+        <div class="code-block-header"><span>No exception handling</span><span class="lang-tag">Java</span></div>
+        <pre><span class="kw">public class</span> <span class="ty">Main</span> {
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="ty">String</span>[] args) {
+        <span class="kw">int</span>[] arr = {<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>};
+        <span class="ty">System</span>.out.<span class="mt">println</span>(arr[<span class="nm">5</span>]); <span class="cm">// ❌ ArrayIndexOutOfBoundsException</span>
+    }
+}</pre>
+      </div>
+      <div class="output-label">Output (crash)</div>
+      <div class="output-block">Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 3</div>
+    </div>
+  </div>
+
+  <!-- S2 -->
+  <div class="topic-card" id="s2">
+    <div class="topic-header">
+      <span class="topic-num">02</span>
+      <h2>Exception Hierarchy</h2>
+    </div>
+    <div class="topic-body">
+      <p>All exceptions in Java extend from <code>Throwable</code>. Understanding the tree is essential for catching the right type.</p>
+      <div class="diagram">
+<span class="hl">Throwable</span>
+├── <span class="hl2">Error</span>              (JVM-level, don't catch these)
+│   ├── OutOfMemoryError
+│   └── StackOverflowError
+└── <span class="hl3">Exception</span>          (handle these)
+    ├── <span class="hl4">RuntimeException</span>  ← Unchecked
+    │   ├── NullPointerException
+    │   ├── ArrayIndexOutOfBoundsException
+    │   ├── ArithmeticException
+    │   └── ClassCastException
+    └── <span class="hl">IOException</span>       ← Checked
+        ├── FileNotFoundException
+        └── SQLException
+      </div>
+    </div>
+  </div>
+
+  <!-- S3 -->
+  <div class="topic-card" id="s3">
+    <div class="topic-header">
+      <span class="topic-num">03</span>
+      <h2>try, catch, finally</h2>
+    </div>
+    <div class="topic-body">
+      <p>The core construct for exception handling. Code that may throw goes in <code>try</code>. Handling code goes in <code>catch</code>. Cleanup code goes in <code>finally</code> — it <strong>always</strong> runs.</p>
+      <div class="code-block">
+        <div class="code-block-header"><span>Basic try-catch-finally</span><span class="lang-tag">Java</span></div>
+        <pre><span class="kw">public class</span> <span class="ty">DivisionExample</span> {
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="ty">String</span>[] args) {
+        <span class="kw">try</span> {
+            <span class="kw">int</span> result = <span class="nm">10</span> / <span class="nm">0</span>;           <span class="cm">// throws ArithmeticException</span>
+            <span class="ty">System</span>.out.<span class="mt">println</span>(result);
+        } <span class="kw">catch</span> (<span class="ty">ArithmeticException</span> e) {
+            <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"Cannot divide by zero: "</span> + e.<span class="mt">getMessage</span>());
+        } <span class="kw">finally</span> {
+            <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"finally block always executes"</span>);
+        }
+    }
+}</pre>
+      </div>
+      <div class="output-label">Output</div>
+      <div class="output-block">Cannot divide by zero: / by zero
+finally block always executes</div>
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <span class="callout-text"><strong>Tip:</strong> <code>finally</code> runs even if <code>return</code> is called inside try or catch. Use it for closing files, DB connections, etc.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4 -->
+  <div class="topic-card" id="s4">
+    <div class="topic-header">
+      <span class="topic-num">04</span>
+      <h2>Multiple catch Blocks</h2>
+    </div>
+    <div class="topic-body">
+      <p>You can chain multiple <code>catch</code> blocks to handle different exception types differently. Java matches the first compatible type.</p>
+      <div class="code-block">
+        <div class="code-block-header"><span>Multiple catch blocks</span><span class="lang-tag">Java</span></div>
+        <pre><span class="kw">public class</span> <span class="ty">MultiCatch</span> {
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="ty">String</span>[] args) {
+        <span class="kw">try</span> {
+            <span class="ty">String</span> s = <span class="kw">null</span>;
+            <span class="ty">System</span>.out.<span class="mt">println</span>(s.<span class="mt">length</span>());   <span class="cm">// NullPointerException</span>
+            <span class="kw">int</span>[] arr = <span class="kw">new int</span>[<span class="nm">5</span>];
+            arr[<span class="nm">10</span>] = <span class="nm">1</span>;                     <span class="cm">// ArrayIndexOutOfBoundsException</span>
+        } <span class="kw">catch</span> (<span class="ty">NullPointerException</span> e) {
+            <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"Null reference: "</span> + e.<span class="mt">getMessage</span>());
+        } <span class="kw">catch</span> (<span class="ty">ArrayIndexOutOfBoundsException</span> e) {
+            <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"Array index error: "</span> + e.<span class="mt">getMessage</span>());
+        } <span class="kw">catch</span> (<span class="ty">Exception</span> e) {       <span class="cm">// catch-all, always last</span>
+            <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"General error: "</span> + e.<span class="mt">getMessage</span>());
+        }
+    }
+}</pre>
+      </div>
+      <p>Java 7+ allows <strong>multi-catch</strong> with the pipe <code>|</code> operator:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span>Multi-catch (Java 7+)</span><span class="lang-tag">Java</span></div>
+        <pre><span class="kw">catch</span> (<span class="ty">NullPointerException</span> | <span class="ty">ArrayIndexOutOfBoundsException</span> e) {
+    <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"Either null or array error: "</span> + e.<span class="mt">getMessage</span>());
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- S5 -->
+  <div class="topic-card" id="s5">
+    <div class="topic-header">
+      <span class="topic-num">05</span>
+      <h2>throw and throws</h2>
+    </div>
+    <div class="topic-body">
+      <div class="kw-table">
+        <div class="kw-pill"><div class="name">throw</div><div class="desc">Explicitly throws an exception from inside a method</div></div>
+        <div class="kw-pill"><div class="name">throws</div><div class="desc">Declares that a method may throw a checked exception</div></div>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header"><span>throw vs throws</span><span class="lang-tag">Java</span></div>
+        <pre><span class="kw">public class</span> <span class="ty">AgeValidator</span> {
+
+    <span class="cm">// 'throws' declares the exception to the caller</span>
+    <span class="kw">public static void</span> <span class="mt">checkAge</span>(<span class="kw">int</span> age) <span class="kw">throws</span> <span class="ty">IllegalArgumentException</span> {
+        <span class="kw">if</span> (age < <span class="nm">18</span>) {
+            <span class="cm">// 'throw' actually raises the exception</span>
+            <span class="kw">throw new</span> <span class="ty">IllegalArgumentException</span>(<span class="st">"Age must be 18 or above. Got: "</span> + age);
+        }
+        <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"Access granted."</span>);
+    }
+
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="ty">String</span>[] args) {
+        <span class="kw">try</span> {
+            <span class="mt">checkAge</span>(<span class="nm">15</span>);
+        } <span class="kw">catch</span> (<span class="ty">IllegalArgumentException</span> e) {
+            <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"Caught: "</span> + e.<span class="mt">getMessage</span>());
+        }
+    }
+}</pre>
+      </div>
+      <div class="output-label">Output</div>
+      <div class="output-block">Caught: Age must be 18 or above. Got: 15</div>
+    </div>
+  </div>
+
+  <!-- S6 -->
+  <div class="topic-card" id="s6">
+    <div class="topic-header">
+      <span class="topic-num">06</span>
+      <h2>Checked vs Unchecked Exceptions</h2>
+    </div>
+    <div class="topic-body">
+      <div class="kw-table">
+        <div class="kw-pill">
+          <div class="name" style="color:var(--warn)">Checked</div>
+          <div class="desc">Compiler forces you to handle them. Extend <code>Exception</code> directly.</div>
+        </div>
+        <div class="kw-pill">
+          <div class="name" style="color:var(--accent)">Unchecked</div>
+          <div class="desc">Runtime errors. Extend <code>RuntimeException</code>. Optional to handle.</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header"><span>Checked — FileNotFoundException</span><span class="lang-tag">Java</span></div>
+        <pre><span class="kw">import</span> java.io.*;
+
+<span class="kw">public class</span> <span class="ty">FileExample</span> {
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="ty">String</span>[] args) {
+        <span class="kw">try</span> {
+            <span class="ty">FileReader</span> fr = <span class="kw">new</span> <span class="ty">FileReader</span>(<span class="st">"data.txt"</span>); <span class="cm">// checked</span>
+        } <span class="kw">catch</span> (<span class="ty">FileNotFoundException</span> e) {
+            <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"File not found: "</span> + e.<span class="mt">getMessage</span>());
+        }
+    }
+}</pre>
+      </div>
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠️</span>
+        <span class="callout-text">Unchecked exceptions like <code>NullPointerException</code> and <code>ArrayIndexOutOfBoundsException</code> indicate programming bugs — fix the logic rather than swallowing them silently.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- S7 -->
+  <div class="topic-card" id="s7">
+    <div class="topic-header">
+      <span class="topic-num">07</span>
+      <h2>Custom Exceptions</h2>
+    </div>
+    <div class="topic-body">
+      <p>Create your own exception classes for domain-specific errors. Extend <code>Exception</code> for checked, or <code>RuntimeException</code> for unchecked.</p>
+      <div class="code-block">
+        <div class="code-block-header"><span>Custom Exception Class</span><span class="lang-tag">Java</span></div>
+        <pre><span class="cm">// Step 1: Define the custom exception</span>
+<span class="kw">class</span> <span class="ty">InsufficientFundsException</span> <span class="kw">extends</span> <span class="ty">Exception</span> {
+    <span class="kw">private double</span> amount;
+
+    <span class="kw">public</span> <span class="ty">InsufficientFundsException</span>(<span class="kw">double</span> amount) {
+        <span class="kw">super</span>(<span class="st">"Insufficient funds. Short by: $"</span> + amount);
+        <span class="kw">this</span>.amount = amount;
+    }
+
+    <span class="kw">public double</span> <span class="mt">getAmount</span>() { <span class="kw">return</span> amount; }
+}
+
+<span class="cm">// Step 2: Use it in a class</span>
+<span class="kw">class</span> <span class="ty">BankAccount</span> {
+    <span class="kw">private double</span> balance;
+
+    <span class="kw">public</span> <span class="ty">BankAccount</span>(<span class="kw">double</span> balance) { <span class="kw">this</span>.balance = balance; }
+
+    <span class="kw">public void</span> <span class="mt">withdraw</span>(<span class="kw">double</span> amount) <span class="kw">throws</span> <span class="ty">InsufficientFundsException</span> {
+        <span class="kw">if</span> (amount > balance) {
+            <span class="kw">throw new</span> <span class="ty">InsufficientFundsException</span>(amount - balance);
+        }
+        balance -= amount;
+        <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"Withdrawn: $"</span> + amount);
+    }
+}
+
+<span class="cm">// Step 3: Handle it</span>
+<span class="kw">public class</span> <span class="ty">Main</span> {
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="ty">String</span>[] args) {
+        <span class="ty">BankAccount</span> acc = <span class="kw">new</span> <span class="ty">BankAccount</span>(<span class="nm">100.0</span>);
+        <span class="kw">try</span> {
+            acc.<span class="mt">withdraw</span>(<span class="nm">150.0</span>);
+        } <span class="kw">catch</span> (<span class="ty">InsufficientFundsException</span> e) {
+            <span class="ty">System</span>.out.<span class="mt">println</span>(e.<span class="mt">getMessage</span>());
+        }
+    }
+}</pre>
+      </div>
+      <div class="output-label">Output</div>
+      <div class="output-block">Insufficient funds. Short by: $50.0</div>
+    </div>
+  </div>
+
+  <!-- S8 -->
+  <div class="topic-card" id="s8">
+    <div class="topic-header">
+      <span class="topic-num">08</span>
+      <h2>try-with-resources (Java 7+)</h2>
+    </div>
+    <div class="topic-body">
+      <p>Automatically closes resources (files, connections) that implement <code>AutoCloseable</code>. No need for a <code>finally</code> block.</p>
+      <div class="code-block">
+        <div class="code-block-header"><span>try-with-resources</span><span class="lang-tag">Java</span></div>
+        <pre><span class="kw">import</span> java.io.*;
+
+<span class="kw">public class</span> <span class="ty">ResourceExample</span> {
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="ty">String</span>[] args) {
+
+        <span class="cm">// resource is auto-closed after the try block</span>
+        <span class="kw">try</span> (<span class="ty">BufferedReader</span> br = <span class="kw">new</span> <span class="ty">BufferedReader</span>(<span class="kw">new</span> <span class="ty">FileReader</span>(<span class="st">"data.txt"</span>))) {
+            <span class="ty">String</span> line;
+            <span class="kw">while</span> ((line = br.<span class="mt">readLine</span>()) != <span class="kw">null</span>) {
+                <span class="ty">System</span>.out.<span class="mt">println</span>(line);
+            }
+        } <span class="kw">catch</span> (<span class="ty">IOException</span> e) {
+            <span class="ty">System</span>.out.<span class="mt">println</span>(<span class="st">"Error: "</span> + e.<span class="mt">getMessage</span>());
+        }
+        <span class="cm">// BufferedReader.close() is called automatically here ✅</span>
+    }
+}</pre>
+      </div>
+      <div class="callout callout-info">
+        <span class="callout-icon">ℹ️</span>
+        <span class="callout-text">Always prefer try-with-resources over manual <code>finally { resource.close(); }</code> — it's safer and handles exceptions during close correctly.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- S9 -->
+  <div class="topic-card" id="s9">
+    <div class="topic-header">
+      <span class="topic-num">09</span>
+      <h2>Best Practices</h2>
+    </div>
+    <div class="topic-body">
+      <div class="kw-table">
+        <div class="kw-pill">
+          <div class="name" style="color:var(--accent3)">✅ Do</div>
+          <div class="desc">Catch specific exceptions, not just <code>Exception</code></div>
+        </div>
+        <div class="kw-pill">
+          <div class="name" style="color:var(--accent3)">✅ Do</div>
+          <div class="desc">Use try-with-resources for I/O and DB connections</div>
+        </div>
+        <div class="kw-pill">
+          <div class="name" style="color:var(--accent3)">✅ Do</div>
+          <div class="desc">Log the full stack trace, not just the message</div>
+        </div>
+        <div class="kw-pill">
+          <div class="name" style="color:var(--accent3)">✅ Do</div>
+          <div class="desc">Create custom exceptions for domain errors</div>
+        </div>
+        <div class="kw-pill">
+          <div class="name" style="color:var(--accent)">❌ Don't</div>
+          <div class="desc">Swallow exceptions with an empty catch block</div>
+        </div>
+        <div class="kw-pill">
+          <div class="name" style="color:var(--accent)">❌ Don't</div>
+          <div class="desc">Use exceptions for normal control flow</div>
+        </div>
+        <div class="kw-pill">
+          <div class="name" style="color:var(--accent)">❌ Don't</div>
+          <div class="desc">Catch <code>Error</code> or <code>Throwable</code> unless you know why</div>
+        </div>
+        <div class="kw-pill">
+          <div class="name" style="color:var(--accent)">❌ Don't</div>
+          <div class="desc">Print stack trace to stdout in production code</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header"><span>Anti-pattern vs Good pattern</span><span class="lang-tag">Java</span></div>
+        <pre><span class="cm">// ❌ BAD — swallowing the exception</span>
+<span class="kw">try</span> {
+    riskyOperation();
+} <span class="kw">catch</span> (<span class="ty">Exception</span> e) {
+    <span class="cm">// nothing here — bug silently ignored</span>
+}
+
+<span class="cm">// ✅ GOOD — log and re-throw or handle meaningfully</span>
+<span class="kw">try</span> {
+    riskyOperation();
+} <span class="kw">catch</span> (<span class="ty">SpecificException</span> e) {
+    logger.<span class="mt">error</span>(<span class="st">"Operation failed"</span>, e);
+    <span class="kw">throw new</span> <span class="ty">ServiceException</span>(<span class="st">"Could not complete operation"</span>, e);
+}</pre>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+</div><!-- /tutorial-body -->
+
+<footer>
+  <div class="container">
+    <p>Course Teacher: <strong>Dr Ziaur Rahman</strong></p>
+    <p style="margin-top:6px;"><a href="https://rahman.github.io">rahman.github.io</a></p>
+    <p style="margin-top:6px;">Department of ICT, MBSTU</p>
+  </div>
+</footer>
+
+<canvas id="bg-canvas"></canvas>
+
+<script>
+(function () {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx    = canvas.getContext('2d');
+
+  let W, H;
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // ── Colour palette: bg base + matching wave tint + bubble contrast colour ──
+  // Each stop: [bgR,bgG,bgB,  waveR,waveG,waveB,  bubR,bubG,bubB]
+  const PALETTE = [
+    { name:'white',        bg:[255,252,250], wave:[220,210,200], bub:[80,  60,  40 ] },
+    { name:'light-yellow', bg:[255,252,210], wave:[230,210,120], bub:[100, 60,  160] },
+    { name:'light-orange', bg:[255,235,200], wave:[240,180,100], bub:[60,  80,  180] },
+    { name:'light-red',    bg:[255,220,220], wave:[230,140,140], bub:[30,  100, 80 ] },
+    { name:'light-pink',   bg:[255,220,240], wave:[230,150,190], bub:[40,  130, 80 ] },
+    { name:'light-purple', bg:[240,220,255], wave:[190,140,230], bub:[80,  150, 60 ] },
+    { name:'light-blue',   bg:[210,235,255], wave:[130,180,240], bub:[180, 80,  40 ] },
+    { name:'light-cyan',   bg:[210,248,248], wave:[120,210,210], bub:[160, 60,  120] },
+    { name:'light-green',  bg:[220,248,220], wave:[130,210,140], bub:[160, 40,  160] },
+    { name:'light-mint',   bg:[220,255,240], wave:[120,220,180], bub:[150, 60,  40 ] },
+  ];
+
+  // ── Interpolate between two RGB triplets ──
+  function lerpRGB(a, b, t) {
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * t),
+      Math.round(a[1] + (b[1] - a[1]) * t),
+      Math.round(a[2] + (b[2] - a[2]) * t),
+    ];
+  }
+  function rgb(arr, a) {
+    return a !== undefined
+      ? `rgba(${arr[0]},${arr[1]},${arr[2]},${a})`
+      : `rgb(${arr[0]},${arr[1]},${arr[2]})`;
+  }
+
+  // ── Wave layers (shape only; colour driven by palette) ──
+  const WAVES = [
+    { amp:40, period:0.011, speed:0.016, yFrac:0.28, alpha:0.20 },
+    { amp:28, period:0.008, speed:0.011, yFrac:0.50, alpha:0.16 },
+    { amp:46, period:0.006, speed:0.020, yFrac:0.68, alpha:0.13 },
+    { amp:22, period:0.014, speed:0.008, yFrac:0.84, alpha:0.11 },
+  ];
+
+  // ── Bubbles ──
+  const NUM_BUBBLES = 30;
+  function makeBubble(randomY) {
+    return {
+      x:          Math.random() * window.innerWidth,
+      y:          randomY ? Math.random() * window.innerHeight
+                          : window.innerHeight + Math.random() * 140,
+      r:          5 + Math.random() * 16,
+      speed:      0.25 + Math.random() * 0.65,
+      wobble:     Math.random() * Math.PI * 2,
+      wobbleSpd:  0.018 + Math.random() * 0.028,
+      wobbleAmp:  1.2 + Math.random() * 3,
+      alpha:      0.30 + Math.random() * 0.40,
+    };
+  }
+  const bubbles = Array.from({ length: NUM_BUBBLES }, () => makeBubble(true));
+
+  // ── Time & palette cycling ──
+  // One full colour cycle every ~18 s at 60 fps  →  speed = 1 / (18*60)
+  const CYCLE_SPEED = 1 / (18 * 60);
+  let cycleT = 0;   // 0..1 looping through palette indices
+  let frameT = 0;   // raw frame counter for wave oscillation
+
+  function getCurrentColors() {
+    const total   = PALETTE.length;
+    const pos     = cycleT * total;
+    const idx     = Math.floor(pos) % total;
+    const nextIdx = (idx + 1) % total;
+    const frac    = pos - Math.floor(pos);
+
+    const bg   = lerpRGB(PALETTE[idx].bg,   PALETTE[nextIdx].bg,   frac);
+    const wave = lerpRGB(PALETTE[idx].wave, PALETTE[nextIdx].wave, frac);
+    const bub  = lerpRGB(PALETTE[idx].bub,  PALETTE[nextIdx].bub,  frac);
+    return { bg, wave, bub };
+  }
+
+  function drawWave(wave, waveColor) {
+    const baseY = H * wave.yFrac;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 2) {
+      const y = baseY
+        + Math.sin(x * wave.period + frameT * wave.speed) * wave.amp
+        + Math.sin(x * wave.period * 0.5 + frameT * wave.speed * 1.4) * wave.amp * 0.35;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fillStyle   = rgb(waveColor);
+    ctx.globalAlpha = wave.alpha;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawBubble(b, bubColor) {
+    const wx = b.x + Math.sin(b.wobble) * b.wobbleAmp;
+    ctx.beginPath();
+    ctx.arc(wx, b.y, b.r, 0, Math.PI * 2);
+
+    // 3-D radial gradient using bubble contrast colour
+    const [br, bg, bb] = bubColor;
+    const grad = ctx.createRadialGradient(
+      wx - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.08,
+      wx, b.y, b.r
+    );
+    grad.addColorStop(0,   `rgba(${Math.min(br+80,255)},${Math.min(bg+80,255)},${Math.min(bb+80,255)},0.85)`);
+    grad.addColorStop(0.55,`rgba(${br},${bg},${bb},0.45)`);
+    grad.addColorStop(1,   `rgba(${br},${bg},${bb},0.04)`);
+
+    ctx.fillStyle   = grad;
+    ctx.globalAlpha = b.alpha;
+    ctx.fill();
+
+    // glassy rim
+    ctx.strokeStyle = `rgba(${Math.min(br+60,255)},${Math.min(bg+60,255)},${Math.min(bb+60,255)},0.55)`;
+    ctx.lineWidth   = 1;
+    ctx.globalAlpha = b.alpha * 0.55;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function animate() {
+    const { bg, wave: waveCol, bub: bubCol } = getCurrentColors();
+
+    // ── Background fill (soft diagonal gradient matching current bg colour) ──
+    const grd = ctx.createLinearGradient(0, 0, W, H);
+    grd.addColorStop(0,   rgb(bg));
+    grd.addColorStop(0.5, rgb(lerpRGB(bg, waveCol, 0.12)));
+    grd.addColorStop(1,   rgb(lerpRGB(bg, waveCol, 0.22)));
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, W, H);
+
+    // ── Waves ──
+    WAVES.forEach(w => drawWave(w, waveCol));
+
+    // ── Bubbles ──
+    bubbles.forEach(b => {
+      b.y      -= b.speed;
+      b.wobble += b.wobbleSpd;
+      drawBubble(b, bubCol);
+      if (b.y + b.r < 0) Object.assign(b, makeBubble(false));
+    });
+
+    cycleT = (cycleT + CYCLE_SPEED) % 1;
+    frameT++;
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+})();
+</script>
+</body>
+</html>
